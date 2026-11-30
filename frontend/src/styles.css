@@ -142,3 +142,67 @@ body { margin: 0; background: var(--fondo); }
 .mini:hover { border-color: var(--granate); color: var(--granate); }
 .mini.peligro:hover { border-color: #b42318; color: #b42318; }
 .texto-baja { margin: 0; color: var(--suave); line-height: 1.5; }
+
+/* ---------- Entrega 3: inicio de sesion, roles y permisos ---------- */
+.pantalla-carga { min-height: 100vh; display: grid; place-items: center; color: var(--suave); }
+
+.login-fondo {
+  min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
+  background: radial-gradient(circle at 20% 10%, #a51f48 0, var(--granate) 35%, var(--granate-oscuro) 100%);
+}
+.login {
+  width: min(400px, 100%); background: #fff; border-radius: 18px; padding: 30px 28px 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .3);
+}
+.login .sobretitulo { color: var(--granate); margin: 0; }
+.login h1 { margin: 4px 0 4px; font-size: 1.6rem; }
+.login-sub { margin: 0 0 18px; color: var(--suave); }
+.login form { display: flex; flex-direction: column; gap: 14px; }
+.login .campo { display: flex; flex-direction: column; gap: 6px; font-size: .85rem; color: var(--suave); }
+.login input {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 10px; font: inherit;
+  font-size: .95rem; color: var(--texto);
+}
+.login input:focus { outline: 2px solid rgba(138, 21, 56, .25); border-color: var(--granate); }
+.login .con-error input { border-color: #d92d20; background: #fff7f6; }
+.con-boton { display: flex; gap: 8px; align-items: center; }
+.login .boton { padding: 11px 18px; }
+.login-nota { margin: 18px 0 0; font-size: .82rem; color: var(--suave); line-height: 1.5; }
+.aviso-sesion { margin: 0 0 14px; padding: 9px 12px; border-radius: 10px; background: #eef4ff; color: #1f4f91; font-size: .88rem; }
+
+.sesion { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.usuario-actual { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.nombre-usuario { font-weight: 600; }
+.boton.translucido { background: rgba(255, 255, 255, .15); color: #fff; border: 1px solid rgba(255, 255, 255, .4); }
+.boton.translucido:hover { background: rgba(255, 255, 255, .25); }
+
+.rol { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 3px 9px; border-radius: 999px; }
+.rol-administrador { background: #fde7c2; color: #7a4100; }
+.rol-capturista    { background: #d7f0e0; color: #1d6b3c; }
+.rol-consultor     { background: #e1ecfb; color: #1f4f91; }
+
+.barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.pestanas { display: flex; gap: 6px; }
+.pestana {
+  border: 1px solid var(--borde); background: #fff; color: var(--texto); padding: 8px 16px; border-radius: 10px;
+  font: inherit; font-size: .92rem; cursor: pointer;
+}
+.pestana.activa { background: var(--texto); border-color: var(--texto); color: #fff; }
+.nota-rol { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: #eef4ff; color: #1f4f91; font-size: .9rem; }
+
+.panel h2 { font-size: 1.15rem; margin: 6px 0 10px; }
+.panel h2 + .ayuda-panel { margin-top: -4px; }
+.ayuda-panel { color: var(--suave); font-size: .82rem; }
+.tabla-envoltura { overflow-x: auto; margin-bottom: 22px; background: #fff; border: 1px solid var(--borde); border-radius: 14px; }
+.tabla { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.tabla th, .tabla td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--borde); vertical-align: top; }
+.tabla thead th { background: #faf8f5; font-size: .8rem; color: var(--suave); }
+.tabla tbody tr:last-child td { border-bottom: 0; }
+.matriz th:not(:first-child), .celda-permiso { text-align: center; }
+.si { color: #1d6b3c; font-weight: 700; font-size: 1.1rem; }
+.no { color: #b9b2aa; }
+
+@media (max-width: 600px) {
+  .usuario-actual { align-items: flex-start; }
+  .encabezado h1 { font-size: 1.6rem; }
+}

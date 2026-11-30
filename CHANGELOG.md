@@ -2,6 +2,25 @@
 
 Formato basado en *Keep a Changelog*; versiones con *Versionado Semántico*.
 
+## [2.0.0] · Inicio de sesión con roles y permisos, y despliegue (Entrega 3)
+
+### Agregado
+- Migración `003_autenticacion.sql`: tablas `roles`, `permisos`, `rol_permiso` y `usuarios` (hash bcrypt),
+  vista `v_permisos_usuario` y columna `usuario_app` en la bitácora.
+- `POST /api/auth/login`, `GET /api/auth/sesion` y `POST /api/auth/logout`: JWT HS256 en cookie `httpOnly`,
+  `SameSite=Strict` y `Secure`; bloqueo de la cuenta tras 5 intentos fallidos y límite de intentos por IP.
+- Autorización por permisos en cada ruta (401 sin sesión, 403 sin permiso); roles administrador, capturista
+  y consultor. `GET /api/usuarios` y `GET /api/roles` para el administrador.
+- Pantalla de inicio de sesión; acciones visibles según el rol; pestaña *Usuarios y permisos*.
+- Despliegue reproducible: `Dockerfile` multietapa, `docker-compose.yml`, `render.yaml` (Render) y
+  `deploy/preparar_neon.js` (Neon). Express sirve el React compilado en la misma URL.
+- Pruebas de autenticación y autorización: API 50/50, interfaz 22/22.
+
+### Cambiado
+- **Incompatible:** todas las rutas de jugadores requieren sesión y permiso.
+- La API acepta `DATABASE_URL` (con TLS) además de las variables `PG*`.
+- Los scripts usan `--env-file-if-exists`, para arrancar en la nube sin archivo `.env`.
+
 ## [1.4.0] · Pruebas automatizadas de interfaz y colección CRUD (Entrega 2)
 
 ### Agregado

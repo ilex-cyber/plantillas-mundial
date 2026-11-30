@@ -1,8 +1,9 @@
 -- Entrega 2 · Migracion 002: preparar la tabla jugadores para alta, edicion y baja.
--- Ejecutar como postgres sobre la base mundial.
+-- Ejecutar como postgres sobre la base mundial:
+--   psql -d mundial -v clave_app='<contrasena>' -f 002_crud_jugadores.sql
 
 -- 1. Usuario de la aplicacion: lee los catalogos y solo puede escribir en jugadores
-CREATE ROLE plantillas_app LOGIN PASSWORD 'Plantillas_2026';
+SELECT format('CREATE ROLE plantillas_app LOGIN PASSWORD %L', :'clave_app') \gexec
 GRANT CONNECT ON DATABASE mundial TO plantillas_app;
 GRANT USAGE ON SCHEMA public TO plantillas_app;
 GRANT SELECT ON equipo, pais, entrenador TO plantillas_app;

@@ -1,4 +1,4 @@
-import { pool } from '../db/pool.js';
+import { pool, comoUsuario } from '../db/pool.js';
 import { validarJugador, POSICIONES } from '../validaciones/jugador.js';
 
 // Devuelve el jugador con el nombre de su seleccion (forma comun para todas las respuestas)
@@ -126,7 +126,7 @@ export async function crearJugador(req, res, next) {
     if (!pais) {
       return res.status(400).json({ ok: false, error: 'Datos inválidos', errores: { equipo: 'La selección no existe' } });
     }
-    const { rows } = await pool.query(
+    const { rows } = await comoUsuario(req.usuario.usuario, (c) => c.query(
       `WITH nuevo AS (
          INSERT INTO jugadores (nombre_jugador, equipo, pais, posicion, dorsal)
          VALUES ($1, $2, $3, $4, $5)
@@ -134,7 +134,7 @@ export async function crearJugador(req, res, next) {
        )
        ${DESDE_CTE}`,
       [datos.nombre, datos.equipo, pais, datos.posicion, datos.dorsal]
-    );
+    ));
     res.status(201).location(`/api/jugadores/${rows[0].clave}`)
       .json({ ok: true, mensaje: 'Jugador registrado', data: rows[0] });
   } catch (err) {
@@ -179,7 +179,7 @@ export async function actualizarJugador(req, res, next) {
     if (!pais) {
       return res.status(400).json({ ok: false, error: 'Datos inválidos', errores: { equipo: 'La selección no existe' } });
     }
-    const { rows } = await pool.query(
+    const { rows } = await comoUsuario(req.usuario.usuario, (c) => c.query(
       `WITH nuevo AS (
          UPDATE jugadores
             SET nombre_jugador = $1, equipo = $2, pais = $3, posicion = $4, dorsal = $5
@@ -188,7 +188,7 @@ export async function actualizarJugador(req, res, next) {
        )
        ${DESDE_CTE}`,
       [datos.nombre, datos.equipo, pais, datos.posicion, datos.dorsal, clave]
-    );
+    ));
     if (rows.length === 0) {
       return res.status(404).json({ ok: false, error: `No existe un jugador con la clave ${clave}` });
     }
@@ -203,14 +203,14 @@ export async function eliminarJugador(req, res, next) {
   const clave = claveDeRuta(req, res);
   if (clave === null) return;
   try {
-    const { rows } = await pool.query(
+    const { rows } = await comoUsuario(req.usuario.usuario, (c) => c.query(
       `WITH nuevo AS (
          DELETE FROM jugadores WHERE clave = $1
          RETURNING clave, nombre_jugador, posicion, dorsal, equipo
        )
        ${DESDE_CTE}`,
       [clave]
-    );
+    ));
     if (rows.length === 0) {
       return res.status(404).json({ ok: false, error: `No existe un jugador con la clave ${clave}` });
     }

@@ -1,0 +1,50 @@
+# Plantillas Mundial · entorno completo en un solo comando:  docker compose up -d --build
+# Requiere un archivo .env junto a este (copiar de .env.example). La app queda en http://localhost:8080
+name: plantillas-mundial
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: mundial
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+      CLAVE_APP: ${CLAVE_APP:?Define CLAVE_APP en .env}
+    volumes:
+      - ./db/despliegue/01_mundial.sql:/docker-entrypoint-initdb.d/01_mundial.sql:ro
+      - ./deploy/initdb/03_usuario_app.sh:/docker-entrypoint-initdb.d/03_usuario_app.sh:ro
+      - ./db/despliegue/02_usuario_app.sql:/sql/02_usuario_app.sql:ro
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mundial"]
+      interval: 5s
+      retries: 20
+
+  # Tarea de una sola vez: crea las cuentas angel, roberto e invitado con hash bcrypt
+  usuarios:
+    build: .
+    command: ["node", "scripts/crear_usuarios.js"]
+    environment:
+      DATABASE_URL_ADMIN: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/mundial
+      USUARIO_ADMIN_CONTRASENA: ${USUARIO_ADMIN_CONTRASENA:?}
+      USUARIO_CAPTURISTA_CONTRASENA: ${USUARIO_CAPTURISTA_CONTRASENA:?}
+      USUARIO_CONSULTOR_CONTRASENA: ${USUARIO_CONSULTOR_CONTRASENA:?}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgres://plantillas_app:${CLAVE_APP}@db:5432/mundial
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+      PORT: 4000
+    ports:
+      - "8080:4000"
+    depends_on:
+      usuarios:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  datos:
