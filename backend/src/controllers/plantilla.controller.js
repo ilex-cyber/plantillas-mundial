@@ -1,6 +1,34 @@
 import { pool } from '../db/pool.js';
+import { validarJugador, POSICIONES } from '../validaciones/jugador.js';
 
-const POSICIONES = ['Portero', 'Defensa', 'Mediocampista', 'Delantero'];
+// Devuelve el jugador con el nombre de su seleccion (forma comun para todas las respuestas)
+const SELECT_JUGADOR = `SELECT j.clave, j.nombre_jugador AS nombre, j.posicion, j.dorsal,
+                               e.clave AS equipo_clave, e.nom_equipo AS equipo
+                          FROM jugadores j JOIN equipo e ON e.clave = j.equipo`;
+
+// Las filas que escribe un INSERT/UPDATE/DELETE dentro de WITH no son visibles al volver a leer
+// la tabla en la misma sentencia; por eso se toman del RETURNING (CTE "nuevo") y solo se une equipo.
+const DESDE_CTE = `SELECT n.clave, n.nombre_jugador AS nombre, n.posicion, n.dorsal,
+                          e.clave AS equipo_clave, e.nom_equipo AS equipo
+                     FROM nuevo n JOIN equipo e ON e.clave = n.equipo`;
+
+// Traduce errores de restricciones de PostgreSQL a respuestas HTTP claras
+function responderErrorBD(err, res, datos) {
+  if (err.code === '23505') {
+    const mensaje = `El dorsal ${datos.dorsal} ya está asignado en esta selección`;
+    return res.status(409).json({ ok: false, error: mensaje, errores: { dorsal: mensaje } });
+  }
+  if (err.code === '23514' || err.code === '23503') {
+    return res.status(400).json({ ok: false, error: 'Los datos no cumplen las reglas de la base de datos' });
+  }
+  return null;
+}
+
+// Busca el pais de la seleccion; null si no existe
+async function paisDeEquipo(clave) {
+  const { rows } = await pool.query('SELECT pais FROM equipo WHERE clave = $1', [clave]);
+  return rows[0]?.pais ?? null;
+}
 
 // GET /api/salud -> comprueba la conexion y con que usuario se consulta
 export async function salud(req, res, next) {
@@ -84,5 +112,32 @@ export async function listarJugadores(req, res, next) {
     });
   } catch (err) {
     next(err);
+  }
+}
+
+// POST /api/jugadores -> alta de un jugador
+export async function crearJugador(req, res, next) {
+  const { valido, errores, datos } = validarJugador(req.body);
+  if (!valido) {
+    return res.status(400).json({ ok: false, error: 'Datos inválidos', errores });
+  }
+  try {
+    const pais = await paisDeEquipo(datos.equipo);
+    if (!pais) {
+      return res.status(400).json({ ok: false, error: 'Datos inválidos', errores: { equipo: 'La selección no existe' } });
+    }
+    const { rows } = await pool.query(
+      `WITH nuevo AS (
+         INSERT INTO jugadores (nombre_jugador, equipo, pais, posicion, dorsal)
+         VALUES ($1, $2, $3, $4, $5)
+         RETURNING clave, nombre_jugador, posicion, dorsal, equipo
+       )
+       ${DESDE_CTE}`,
+      [datos.nombre, datos.equipo, pais, datos.posicion, datos.dorsal]
+    );
+    res.status(201).location(`/api/jugadores/${rows[0].clave}`)
+      .json({ ok: true, mensaje: 'Jugador registrado', data: rows[0] });
+  } catch (err) {
+    if (!responderErrorBD(err, res, datos)) next(err);
   }
 }

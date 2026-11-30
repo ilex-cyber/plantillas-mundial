@@ -1,20 +1,38 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { usePlantilla } from './hooks/usePlantilla.js';
+import { crearJugador } from './api/plantillaApi.js';
 import Filtros from './components/Filtros.jsx';
 import ResumenEquipo from './components/ResumenEquipo.jsx';
 import TarjetaJugador from './components/TarjetaJugador.jsx';
+import FormularioJugador from './components/FormularioJugador.jsx';
+import Aviso from './components/Aviso.jsx';
 
 export default function App() {
   const [filtros, setFiltros] = useState({ equipo: '', posicion: '' });
   const { equipos, jugadores, estado, error, reintentar } = usePlantilla(filtros);
+  const [formulario, setFormulario] = useState(null); // null | { modo: 'alta' }
+  const [aviso, setAviso] = useState('');
+  const cerrarAviso = useCallback(() => setAviso(''), []);
   const equipoActual = equipos.find((e) => String(e.clave) === filtros.equipo);
+
+  async function guardar(datos) {
+    const r = await crearJugador(datos);           // si falla, el formulario muestra los errores
+    setFormulario(null);
+    setAviso(`Jugador registrado: ${r.data.nombre} (${r.data.equipo}, dorsal ${r.data.dorsal})`);
+    reintentar();                                  // vuelve a consultar la plantilla en PostgreSQL
+  }
 
   return (
     <div className="pagina">
       <header className="encabezado">
-        <p className="sobretitulo">Mundial Qatar 2022 · HU01</p>
-        <h1>Plantillas de jugadores</h1>
-        <p>Consulta en tiempo real a PostgreSQL a través de la API REST.</p>
+        <div>
+          <p className="sobretitulo">Mundial Qatar 2022</p>
+          <h1>Plantillas de jugadores</h1>
+          <p>Consulta y administración de plantillas sobre PostgreSQL a través de la API REST.</p>
+        </div>
+        <button type="button" className="boton claro" onClick={() => setFormulario({ modo: 'alta' })}>
+          + Nuevo jugador
+        </button>
       </header>
 
       <main>
@@ -52,8 +70,18 @@ export default function App() {
         )}
       </main>
 
+      {formulario && (
+        <FormularioJugador
+          equipos={equipos}
+          equipoInicial={filtros.equipo}
+          onGuardar={guardar}
+          onCancelar={() => setFormulario(null)}
+        />
+      )}
+      <Aviso mensaje={aviso} onCerrar={cerrarAviso} />
+
       <footer className="pie">
-        Datos servidos por <code>GET /api/jugadores</code> · Express + PostgreSQL 16
+        API REST <code>/api/jugadores</code> · Express + PostgreSQL 16
       </footer>
     </div>
   );
