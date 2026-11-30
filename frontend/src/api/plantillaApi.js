@@ -42,3 +42,7 @@ export function crearJugador(datos) {
 export function actualizarJugador(clave, datos) {
   return pedir(`/api/jugadores/${clave}`, undefined, { metodo: 'PUT', datos });
 }
+
+export function eliminarJugador(clave) {
+  return pedir(`/api/jugadores/${clave}`, undefined, { metodo: 'DELETE' });
+}

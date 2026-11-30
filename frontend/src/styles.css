@@ -140,3 +140,5 @@ body { margin: 0; background: var(--fondo); }
   padding: 4px 10px; font: inherit; font-size: .78rem; cursor: pointer;
 }
 .mini:hover { border-color: var(--granate); color: var(--granate); }
+.mini.peligro:hover { border-color: #b42318; color: #b42318; }
+.texto-baja { margin: 0; color: var(--suave); line-height: 1.5; }
