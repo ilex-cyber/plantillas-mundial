@@ -1,6 +1,6 @@
 {
   "name": "plantillas-mundial-api",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "API REST de las plantillas del Mundial Qatar 2022: CRUD sobre PostgreSQL con inicio de sesion, roles y permisos",
   "type": "module",
   "main": "src/server.js",

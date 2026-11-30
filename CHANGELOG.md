@@ -2,6 +2,13 @@
 
 Formato basado en *Keep a Changelog*; versiones con *Versionado Semántico*.
 
+## [2.0.1] · Publicación en Render + Neon
+
+### Cambiado
+- `preparar_neon.js` carga los datos por la conexión directa de Neon y la app se conecta por el pooler
+  con `sslmode=verify-full` (TLS con verificación del certificado).
+- README con la URL pública y los pasos de publicación; pie de página sin versión fija de PostgreSQL.
+
 ## [2.0.0] · Inicio de sesión con roles y permisos, y despliegue (Entrega 3)
 
 ### Agregado
