@@ -1,0 +1,21 @@
+# Registro de cambios
+
+Formato basado en *Keep a Changelog*; versiones con *Versionado Semántico*.
+
+## [1.1.0] · Alta de jugadores (HU02)
+
+### Agregado
+- Migración `db/migraciones/002_crud_jugadores.sql`: usuario `plantillas_app` (solo escribe en `jugadores`),
+  clave automática con secuencia y reglas `UNIQUE (equipo, dorsal)` y nombre de al menos 3 caracteres.
+- `POST /api/jugadores`: alta con validación en el servidor (400 con el error de cada campo, 409 si el dorsal ya existe
+  en la selección, 201 con encabezado `Location`).
+- Formulario modal de alta en React con validación en el cliente y aviso de confirmación.
+- Pruebas automatizadas del backend con `node --test` y Supertest (`npm test`).
+
+### Cambiado
+- La API se conecta con `plantillas_app` en lugar del usuario de solo lectura `Mexico`.
+
+## [1.0.0] · Consulta de plantillas (HU01)
+
+### Agregado
+- `GET /api/equipos` y `GET /api/jugadores?equipo=&posicion=`; vista de plantillas en React con filtros.

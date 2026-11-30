@@ -96,3 +96,39 @@ body { margin: 0; background: var(--fondo); }
   .campo select { min-width: 0; width: 100%; }
   .campo { width: 100%; }
 }
+
+/* ---------- Entrega 2: alta, edicion y baja ---------- */
+.encabezado { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.boton {
+  border: 0; border-radius: 10px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer;
+  background: var(--granate); color: #fff;
+}
+.boton:disabled { opacity: .6; cursor: progress; }
+.boton.claro { background: #fff; color: var(--granate); }
+.boton.secundario { background: #fff; color: var(--texto); border: 1px solid var(--borde); }
+.boton.peligro { background: #b42318; }
+
+.fondo-modal {
+  position: fixed; inset: 0; background: rgba(20, 12, 16, .45);
+  display: grid; place-items: center; padding: 16px; z-index: 20;
+}
+.modal {
+  width: min(480px, 100%); background: #fff; border-radius: 16px; padding: 22px 22px 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .25); display: flex; flex-direction: column; gap: 12px;
+}
+.modal h2 { margin: 0 0 4px; font-size: 1.25rem; }
+.modal .campo { display: flex; flex-direction: column; gap: 5px; font-size: .85rem; color: var(--suave); }
+.modal input, .modal select {
+  padding: 9px 11px; border: 1px solid var(--borde); border-radius: 10px; font: inherit; font-size: .95rem; color: var(--texto);
+}
+.modal .con-error input, .modal .con-error select { border-color: #d92d20; background: #fff7f6; }
+.error-campo { color: #b42318; font-size: .8rem; }
+.error-general { margin: 0; padding: 9px 12px; border-radius: 10px; background: #fef3f2; color: #b42318; font-size: .88rem; }
+.fila-campos { display: grid; grid-template-columns: 1fr 120px; gap: 12px; }
+.acciones { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+
+.aviso {
+  position: fixed; right: 20px; bottom: 20px; z-index: 30; display: flex; align-items: center; gap: 12px;
+  background: #1d6b3c; color: #fff; padding: 12px 16px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
+}
+.aviso button { background: none; border: 0; color: #fff; font-size: 1.2rem; cursor: pointer; }
