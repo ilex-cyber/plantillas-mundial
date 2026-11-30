@@ -141,3 +141,59 @@ export async function crearJugador(req, res, next) {
     if (!responderErrorBD(err, res, datos)) next(err);
   }
 }
+
+// Valida el parametro :clave de la URL; responde 400 y devuelve null si no es un entero positivo
+function claveDeRuta(req, res) {
+  if (!/^[1-9]\d*$/.test(req.params.clave)) {
+    res.status(400).json({ ok: false, error: 'La clave del jugador debe ser un número entero positivo' });
+    return null;
+  }
+  return Number(req.params.clave);
+}
+
+// GET /api/jugadores/:clave -> un jugador (para precargar el formulario de edicion)
+export async function obtenerJugador(req, res, next) {
+  const clave = claveDeRuta(req, res);
+  if (clave === null) return;
+  try {
+    const { rows } = await pool.query(`${SELECT_JUGADOR} WHERE j.clave = $1`, [clave]);
+    if (rows.length === 0) {
+      return res.status(404).json({ ok: false, error: `No existe un jugador con la clave ${clave}` });
+    }
+    res.json({ ok: true, data: rows[0] });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// PUT /api/jugadores/:clave -> edicion completa de un jugador
+export async function actualizarJugador(req, res, next) {
+  const clave = claveDeRuta(req, res);
+  if (clave === null) return;
+  const { valido, errores, datos } = validarJugador(req.body);
+  if (!valido) {
+    return res.status(400).json({ ok: false, error: 'Datos inválidos', errores });
+  }
+  try {
+    const pais = await paisDeEquipo(datos.equipo);
+    if (!pais) {
+      return res.status(400).json({ ok: false, error: 'Datos inválidos', errores: { equipo: 'La selección no existe' } });
+    }
+    const { rows } = await pool.query(
+      `WITH nuevo AS (
+         UPDATE jugadores
+            SET nombre_jugador = $1, equipo = $2, pais = $3, posicion = $4, dorsal = $5
+          WHERE clave = $6
+         RETURNING clave, nombre_jugador, posicion, dorsal, equipo
+       )
+       ${DESDE_CTE}`,
+      [datos.nombre, datos.equipo, pais, datos.posicion, datos.dorsal, clave]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ ok: false, error: `No existe un jugador con la clave ${clave}` });
+    }
+    res.json({ ok: true, mensaje: 'Jugador actualizado', data: rows[0] });
+  } catch (err) {
+    if (!responderErrorBD(err, res, datos)) next(err);
+  }
+}
