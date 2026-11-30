@@ -197,3 +197,25 @@ export async function actualizarJugador(req, res, next) {
     if (!responderErrorBD(err, res, datos)) next(err);
   }
 }
+
+// DELETE /api/jugadores/:clave -> baja de un jugador
+export async function eliminarJugador(req, res, next) {
+  const clave = claveDeRuta(req, res);
+  if (clave === null) return;
+  try {
+    const { rows } = await pool.query(
+      `WITH nuevo AS (
+         DELETE FROM jugadores WHERE clave = $1
+         RETURNING clave, nombre_jugador, posicion, dorsal, equipo
+       )
+       ${DESDE_CTE}`,
+      [clave]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ ok: false, error: `No existe un jugador con la clave ${clave}` });
+    }
+    res.json({ ok: true, mensaje: 'Jugador dado de baja', data: rows[0] });
+  } catch (err) {
+    next(err);
+  }
+}
