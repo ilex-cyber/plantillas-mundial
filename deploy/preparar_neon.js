@@ -32,7 +32,10 @@ env.USUARIO_CONSULTOR_CONTRASENA ??= `Con-${azar(9)}`;
 const urlApp = new URL(env.NEON_URL_PROPIETARIO);
 urlApp.username = 'plantillas_app';
 urlApp.password = env.CLAVE_APP;
+urlApp.searchParams.set('sslmode', 'verify-full');   // TLS con verificacion del certificado del servidor
 env.DATABASE_URL = urlApp.toString();
+// La carga y la administracion usan la conexion directa; la app usa el pooler (si la URL lo trae)
+const urlDirecta = env.NEON_URL_PROPIETARIO.replace('-pooler.', '.');
 const guardar = () => writeFileSync(ARCHIVO,
   '# Secretos de produccion (NO subir a Git). Generado por deploy/preparar_neon.js\n' +
   Object.entries(env).map(([k, v]) => `${k}=${v}`).join('\n') + '\n');
@@ -40,14 +43,14 @@ guardar();
 
 // ---- 2. psql en Docker: el script SQL entra por la entrada estandar ----
 function psql(archivo, variables = {}) {
-  const args = ['run', '-i', '--rm', 'postgres:17', 'psql', env.NEON_URL_PROPIETARIO, '-q', '-v', 'ON_ERROR_STOP=1',
+  const args = ['run', '-i', '--rm', 'postgres:17', 'psql', urlDirecta, '-q', '-v', 'ON_ERROR_STOP=1',
     ...Object.entries(variables).flatMap(([k, v]) => ['-v', `${k}=${v}`]), '-f', '-'];
   const r = spawnSync('docker', args, { input: readFileSync(join(RAIZ, archivo)), stdio: ['pipe', 'inherit', 'inherit'] });
   if (r.status !== 0) throw new Error(`psql fallo con ${archivo}`);
   console.log(`✓ ${archivo}`);
 }
 
-const cliente = new pg.Client({ connectionString: env.NEON_URL_PROPIETARIO });
+const cliente = new pg.Client({ connectionString: urlDirecta });
 await cliente.connect();
 const { rows } = await cliente.query(`SELECT to_regclass('public.jugadores') IS NOT NULL AS existe, version()`);
 console.log(`Conectado a Neon: ${rows[0].version.split(' on ')[0]}`);
@@ -61,7 +64,7 @@ psql('db/despliegue/02_usuario_app.sql', { clave_app: env.CLAVE_APP });
 // ---- 3. Cuentas de la aplicacion (hash bcrypt) ----
 const r = spawnSync(process.execPath, ['scripts/crear_usuarios.js'], {
   cwd: join(RAIZ, 'backend'), stdio: 'inherit',
-  env: { ...process.env, ...env, DATABASE_URL_ADMIN: env.NEON_URL_PROPIETARIO },
+  env: { ...process.env, ...env, DATABASE_URL_ADMIN: urlDirecta },
 });
 if (r.status !== 0) throw new Error('No se pudieron crear las cuentas');
 
