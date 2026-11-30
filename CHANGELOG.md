@@ -2,6 +2,15 @@
 
 Formato basado en *Keep a Changelog*; versiones con *Versionado Semántico*.
 
+## [1.3.0] · Baja de jugadores (HU04)
+
+### Agregado
+- `DELETE /api/jugadores/:clave`: 200 con los datos del jugador eliminado, 404 si no existe (también al repetir
+  la petición) y 400 si la clave no es numérica.
+- Botón **Baja** en cada tarjeta con ventana de confirmación; el foco inicia en *Cancelar* y cancelar no envía
+  ninguna petición.
+- Pruebas automatizadas de la baja.
+
 ## [1.2.0] · Edición de jugadores (HU03)
 
 ### Agregado
