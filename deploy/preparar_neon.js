@@ -35,7 +35,9 @@ urlApp.password = env.CLAVE_APP;
 urlApp.searchParams.set('sslmode', 'verify-full');   // TLS con verificacion del certificado del servidor
 env.DATABASE_URL = urlApp.toString();
 // La carga y la administracion usan la conexion directa; la app usa el pooler (si la URL lo trae)
-const urlDirecta = env.NEON_URL_PROPIETARIO.replace('-pooler.', '.');
+const urlDirecta = env.NEON_URL_PROPIETARIO.replace('-pooler.', '.');            // para psql (sslmode=require)
+const urlNode = new URL(urlDirecta);                                                // para node-postgres:
+urlNode.searchParams.set('sslmode', 'verify-full');                               // TLS con certificado verificado
 const guardar = () => writeFileSync(ARCHIVO,
   '# Secretos de produccion (NO subir a Git). Generado por deploy/preparar_neon.js\n' +
   Object.entries(env).map(([k, v]) => `${k}=${v}`).join('\n') + '\n');
@@ -50,7 +52,7 @@ function psql(archivo, variables = {}) {
   console.log(`✓ ${archivo}`);
 }
 
-const cliente = new pg.Client({ connectionString: urlDirecta });
+const cliente = new pg.Client({ connectionString: urlNode.toString() });
 await cliente.connect();
 const { rows } = await cliente.query(`SELECT to_regclass('public.jugadores') IS NOT NULL AS existe, version()`);
 console.log(`Conectado a Neon: ${rows[0].version.split(' on ')[0]}`);
@@ -64,7 +66,7 @@ psql('db/despliegue/02_usuario_app.sql', { clave_app: env.CLAVE_APP });
 // ---- 3. Cuentas de la aplicacion (hash bcrypt) ----
 const r = spawnSync(process.execPath, ['scripts/crear_usuarios.js'], {
   cwd: join(RAIZ, 'backend'), stdio: 'inherit',
-  env: { ...process.env, ...env, DATABASE_URL_ADMIN: urlDirecta },
+  env: { ...process.env, ...env, DATABASE_URL_ADMIN: urlNode.toString() },
 });
 if (r.status !== 0) throw new Error('No se pudieron crear las cuentas');
 
