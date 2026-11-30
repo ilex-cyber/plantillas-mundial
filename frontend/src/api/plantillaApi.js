@@ -38,3 +38,7 @@ export function obtenerJugadores({ equipo, posicion }, signal) {
 export function crearJugador(datos) {
   return pedir('/api/jugadores', undefined, { metodo: 'POST', datos });
 }
+
+export function actualizarJugador(clave, datos) {
+  return pedir(`/api/jugadores/${clave}`, undefined, { metodo: 'PUT', datos });
+}

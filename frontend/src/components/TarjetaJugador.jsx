@@ -5,7 +5,7 @@ const CLASE_POSICION = {
   Delantero: 'pos-delantero',
 };
 
-export default function TarjetaJugador({ jugador }) {
+export default function TarjetaJugador({ jugador, onEditar }) {
   return (
     <article className="tarjeta">
       <div className="dorsal" aria-label={`Dorsal ${jugador.dorsal}`}>
@@ -17,6 +17,10 @@ export default function TarjetaJugador({ jugador }) {
         <span className={`posicion ${CLASE_POSICION[jugador.posicion] ?? ''}`}>
           {jugador.posicion}
         </span>
+      </div>
+      <div className="acciones-tarjeta">
+        <button type="button" className="mini" onClick={() => onEditar(jugador)}
+                aria-label={`Editar a ${jugador.nombre}`}>Editar</button>
       </div>
     </article>
   );

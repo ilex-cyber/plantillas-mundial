@@ -51,7 +51,7 @@ body { margin: 0; background: var(--fondo); }
 }
 .resumen strong { font-size: 1.25rem; color: var(--texto); }
 
-.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
 
 .tarjeta {
   display: flex; gap: 14px; align-items: center;
@@ -132,3 +132,11 @@ body { margin: 0; background: var(--fondo); }
   background: #1d6b3c; color: #fff; padding: 12px 16px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
 }
 .aviso button { background: none; border: 0; color: #fff; font-size: 1.2rem; cursor: pointer; }
+
+.tarjeta { position: relative; }
+.acciones-tarjeta { margin-left: auto; display: flex; flex-direction: column; gap: 6px; align-self: flex-start; }
+.mini {
+  border: 1px solid var(--borde); background: #fff; color: var(--texto); border-radius: 8px;
+  padding: 4px 10px; font: inherit; font-size: .78rem; cursor: pointer;
+}
+.mini:hover { border-color: var(--granate); color: var(--granate); }

@@ -17,6 +17,11 @@ export default function FormularioJugador({ equipos, jugador, equipoInicial = ''
   const primerCampo = useRef(null);
 
   useEffect(() => { primerCampo.current?.focus(); }, []);
+  useEffect(() => {
+    const alPresionar = (e) => e.key === 'Escape' && onCancelar();
+    window.addEventListener('keydown', alPresionar);
+    return () => window.removeEventListener('keydown', alPresionar);
+  }, [onCancelar]);
 
   const cambiar = (campo) => (e) => {
     setCampos((c) => ({ ...c, [campo]: e.target.value }));

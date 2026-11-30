@@ -2,6 +2,17 @@
 
 Formato basado en *Keep a Changelog*; versiones con *Versionado Semántico*.
 
+## [1.2.0] · Edición de jugadores (HU03)
+
+### Agregado
+- `GET /api/jugadores/:clave` para consultar un jugador y `PUT /api/jugadores/:clave` para editarlo
+  (400 si la clave no es numérica o los datos son inválidos, 404 si no existe, 409 si el dorsal está ocupado).
+- Botón **Editar** en cada tarjeta que abre el formulario precargado; la tecla Escape cierra el formulario.
+- Pruebas automatizadas de la edición, incluida la persistencia del cambio en PostgreSQL.
+
+### Cambiado
+- Tarjetas un poco más anchas para alojar las acciones sin partir los nombres.
+
 ## [1.1.0] · Alta de jugadores (HU02)
 
 ### Agregado
