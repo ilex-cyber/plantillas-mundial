@@ -1,7 +1,16 @@
 import app from './app.js';
 import { pool } from './db/pool.js';
+import { secreto } from './auth/sesion.js';
 
 const PORT = Number(process.env.PORT) || 4000;
+
+// Sin un secreto para firmar las sesiones la API no debe arrancar
+try {
+  secreto();
+} catch (err) {
+  console.error('[auth]', err.message);
+  process.exit(1);
+}
 
 // Antes de escuchar peticiones se comprueba que PostgreSQL responde
 try {
@@ -13,5 +22,5 @@ try {
 }
 
 app.listen(PORT, () => {
-  console.log(`[api] Plantillas Mundial escuchando en http://localhost:${PORT}/api`);
+  console.log(`[api] Plantillas Mundial escuchando en el puerto ${PORT} (${process.env.NODE_ENV ?? 'development'})`);
 });

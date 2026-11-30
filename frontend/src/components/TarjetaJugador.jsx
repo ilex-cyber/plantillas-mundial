@@ -5,6 +5,7 @@ const CLASE_POSICION = {
   Delantero: 'pos-delantero',
 };
 
+// onEditar y onBaja solo llegan si el rol tiene el permiso; si no, el boton no se dibuja
 export default function TarjetaJugador({ jugador, onEditar, onBaja }) {
   return (
     <article className="tarjeta">
@@ -18,12 +19,18 @@ export default function TarjetaJugador({ jugador, onEditar, onBaja }) {
           {jugador.posicion}
         </span>
       </div>
-      <div className="acciones-tarjeta">
-        <button type="button" className="mini" onClick={() => onEditar(jugador)}
-                aria-label={`Editar a ${jugador.nombre}`}>Editar</button>
-        <button type="button" className="mini peligro" onClick={() => onBaja(jugador)}
-                aria-label={`Dar de baja a ${jugador.nombre}`}>Baja</button>
-      </div>
+      {(onEditar || onBaja) && (
+        <div className="acciones-tarjeta">
+          {onEditar && (
+            <button type="button" className="mini" onClick={() => onEditar(jugador)}
+                    aria-label={`Editar a ${jugador.nombre}`}>Editar</button>
+          )}
+          {onBaja && (
+            <button type="button" className="mini peligro" onClick={() => onBaja(jugador)}
+                    aria-label={`Dar de baja a ${jugador.nombre}`}>Baja</button>
+          )}
+        </div>
+      )}
     </article>
   );
 }

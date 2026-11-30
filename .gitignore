@@ -3,3 +3,8 @@ dist/
 .env
 *.log
 .DS_Store
+
+# Secretos de produccion
+deploy/.produccion.env
+.env.*
+!.env.example
