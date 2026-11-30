@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { usePlantilla } from './hooks/usePlantilla.js';
-import { crearJugador } from './api/plantillaApi.js';
+import { crearJugador, actualizarJugador } from './api/plantillaApi.js';
 import Filtros from './components/Filtros.jsx';
 import ResumenEquipo from './components/ResumenEquipo.jsx';
 import TarjetaJugador from './components/TarjetaJugador.jsx';
@@ -10,15 +10,21 @@ import Aviso from './components/Aviso.jsx';
 export default function App() {
   const [filtros, setFiltros] = useState({ equipo: '', posicion: '' });
   const { equipos, jugadores, estado, error, reintentar } = usePlantilla(filtros);
-  const [formulario, setFormulario] = useState(null); // null | { modo: 'alta' }
+  const [formulario, setFormulario] = useState(null); // null | { modo: 'alta' } | { modo: 'edicion', jugador }
   const [aviso, setAviso] = useState('');
   const cerrarAviso = useCallback(() => setAviso(''), []);
   const equipoActual = equipos.find((e) => String(e.clave) === filtros.equipo);
 
   async function guardar(datos) {
-    const r = await crearJugador(datos);           // si falla, el formulario muestra los errores
+    // Si la API rechaza los datos, la excepcion llega al formulario, que muestra los errores
+    if (formulario.modo === 'edicion') {
+      const r = await actualizarJugador(formulario.jugador.clave, datos);
+      setAviso(`Cambios guardados: ${r.data.nombre} (${r.data.equipo}, dorsal ${r.data.dorsal})`);
+    } else {
+      const r = await crearJugador(datos);
+      setAviso(`Jugador registrado: ${r.data.nombre} (${r.data.equipo}, dorsal ${r.data.dorsal})`);
+    }
     setFormulario(null);
-    setAviso(`Jugador registrado: ${r.data.nombre} (${r.data.equipo}, dorsal ${r.data.dorsal})`);
     reintentar();                                  // vuelve a consultar la plantilla en PostgreSQL
   }
 
@@ -62,7 +68,8 @@ export default function App() {
             ) : (
               <section className="rejilla">
                 {jugadores.map((j) => (
-                  <TarjetaJugador key={j.clave} jugador={j} />
+                  <TarjetaJugador key={j.clave} jugador={j}
+                                  onEditar={(jugador) => setFormulario({ modo: 'edicion', jugador })} />
                 ))}
               </section>
             )}
@@ -72,7 +79,9 @@ export default function App() {
 
       {formulario && (
         <FormularioJugador
+          key={formulario.jugador?.clave ?? 'nuevo'}
           equipos={equipos}
+          jugador={formulario.jugador}
           equipoInicial={filtros.equipo}
           onGuardar={guardar}
           onCancelar={() => setFormulario(null)}
