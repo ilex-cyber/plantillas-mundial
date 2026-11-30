@@ -1,0 +1,521 @@
+{
+  "info": {
+    "name": "Entrega 2 · CRUD de jugadores",
+    "description": "Alta (HU02), edición (HU03) y baja (HU04) de jugadores con validación. Ejecutar en orden.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 HU02 · Alta válida",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/jugadores",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "jugadores"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Lautaro Martinez\",\n  \"equipo\": 3,\n  \"posicion\": \"Delantero\",\n  \"dorsal\": 21\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Responde 201 Created\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Devuelve la clave y el encabezado Location\", () => {",
+              "  pm.expect(r.data.clave).to.be.a(\"number\");",
+              "  pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/jugadores/\" + r.data.clave);",
+              "});",
+              "pm.test(\"Normaliza y guarda los datos\", () => pm.expect(r.data.equipo).to.eql(\"Argentina\"));",
+              "pm.collectionVariables.set(\"clave\", r.data.clave);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 HU02 · Alta con datos inválidos",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/jugadores",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "jugadores"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"L9\",\n  \"equipo\": 3,\n  \"posicion\": \"Arquero\",\n  \"dorsal\": 0\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Indica el error de cada campo\", () => pm.expect(Object.keys(r.errores)).to.have.members([\"nombre\", \"posicion\", \"dorsal\"]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 HU02 · Alta con dorsal repetido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/jugadores",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "jugadores"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Dorsal Repetido\",\n  \"equipo\": 3,\n  \"posicion\": \"Delantero\",\n  \"dorsal\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 409 Conflict\", () => pm.response.to.have.status(409));",
+              "pm.test(\"El error señala el dorsal\", () => pm.expect(pm.response.json().errores.dorsal).to.include(\"ya está asignado\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 HU03 · Consultar el jugador",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/jugadores/{{clave}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "jugadores",
+            "{{clave}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200 con el jugador registrado\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data.nombre).to.eql(\"Lautaro Martinez\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 HU03 · Edición válida",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/jugadores/{{clave}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "jugadores",
+            "{{clave}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Lautaro Martínez\",\n  \"equipo\": 3,\n  \"posicion\": \"Delantero\",\n  \"dorsal\": 22\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Devuelve los datos corregidos\", () => { pm.expect(r.data.nombre).to.eql(\"Lautaro Martínez\"); pm.expect(r.data.dorsal).to.eql(22); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 HU03 · El cambio persiste",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/jugadores/{{clave}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "jugadores",
+            "{{clave}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Al volver a consultar se leen los datos nuevos\", () => {",
+              "  const d = pm.response.json().data; pm.expect(d.nombre).to.eql(\"Lautaro Martínez\"); pm.expect(d.dorsal).to.eql(22);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 HU03 · Edición de un jugador inexistente",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/jugadores/999999",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "jugadores",
+            "999999"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Lautaro Martinez\",\n  \"equipo\": 3,\n  \"posicion\": \"Delantero\",\n  \"dorsal\": 21\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 HU03 · Edición con clave no numérica",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/jugadores/abc",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "jugadores",
+            "abc"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Lautaro Martinez\",\n  \"equipo\": 3,\n  \"posicion\": \"Delantero\",\n  \"dorsal\": 21\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 HU04 · Baja",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/jugadores/{{clave}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "jugadores",
+            "{{clave}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Confirma la baja del jugador\", () => { pm.expect(r.mensaje).to.eql(\"Jugador dado de baja\"); pm.expect(r.data.nombre).to.eql(\"Lautaro Martínez\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 HU04 · Repetir la baja",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/jugadores/{{clave}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "jugadores",
+            "{{clave}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 404 porque ya no existe\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 HU04 · Consultar al jugador dado de baja",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/jugadores/{{clave}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "jugadores",
+            "{{clave}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 HU04 · Baja con clave no numérica",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/jugadores/abc",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "jugadores",
+            "abc"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:4000"
+    },
+    {
+      "key": "clave",
+      "value": ""
+    }
+  ]
+}
