@@ -1,0 +1,16 @@
+# Blueprint de Render: un servicio web con la imagen del Dockerfile (API + React compilado).
+# La base de datos vive en Neon; su URL (usuario plantillas_app) se captura en el panel de Render.
+services:
+  - type: web
+    name: plantillas-mundial
+    runtime: docker
+    plan: free
+    region: ohio
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/salud
+    autoDeploy: true
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true      # Render genera un secreto aleatorio; nadie lo escribe a mano
+      - key: DATABASE_URL
+        sync: false              # se pega en el panel al crear el servicio
