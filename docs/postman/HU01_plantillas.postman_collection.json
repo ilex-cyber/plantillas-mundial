@@ -1,0 +1,303 @@
+{
+  "info": {
+    "name": "HU01 · Consultar plantilla de jugadores",
+    "description": "Pruebas del endpoint GET /api/jugadores de Plantillas Mundial (React + Express + PostgreSQL).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Salud · conexion con usuario de solo lectura",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/salud",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "salud"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Consulta con el usuario de solo lectura Mexico (CA4)\", () => pm.expect(r.usuario).to.eql(\"Mexico\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Equipos · lista para el filtro",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/equipos",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "equipos"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Devuelve las 10 selecciones\", () => pm.expect(r.total).to.eql(10));",
+              "pm.test(\"Cada seleccion trae entrenador y numero de jugadores\", () => r.data.forEach(e => {",
+              "  pm.expect(e).to.have.property(\"entrenador\"); pm.expect(e.jugadores).to.be.a(\"number\"); }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 CA1 · plantilla de Argentina",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/jugadores?equipo=3",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "jugadores"
+          ],
+          "query": [
+            {
+              "key": "equipo",
+              "value": "3"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Todos los jugadores son de Argentina\", () => r.data.forEach(j => pm.expect(j.equipo).to.eql(\"Argentina\")));",
+              "pm.test(\"Viene ordenada por dorsal\", () => {",
+              "  const d = r.data.map(j => j.dorsal); pm.expect(d).to.eql([...d].sort((a, b) => a - b)); });",
+              "pm.test(\"total coincide con data.length\", () => pm.expect(r.total).to.eql(r.data.length));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 CA1 · filtro por posicion",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/jugadores?equipo=3&posicion=Delantero",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "jugadores"
+          ],
+          "query": [
+            {
+              "key": "equipo",
+              "value": "3"
+            },
+            {
+              "key": "posicion",
+              "value": "Delantero"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Solo delanteros\", () => r.data.forEach(j => pm.expect(j.posicion).to.eql(\"Delantero\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 CA2 · filtro sin coincidencias",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/jugadores?equipo=1&posicion=Portero",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "jugadores"
+          ],
+          "query": [
+            {
+              "key": "equipo",
+              "value": "1"
+            },
+            {
+              "key": "posicion",
+              "value": "Portero"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Responde 200 (no es un error)\", () => pm.response.to.have.status(200));",
+              "pm.test(\"data es un arreglo vacio\", () => { pm.expect(r.data).to.be.an(\"array\").that.is.empty; pm.expect(r.total).to.eql(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 CA3 · parametro invalido",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/jugadores?equipo=abc",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "jugadores"
+          ],
+          "query": [
+            {
+              "key": "equipo",
+              "value": "abc"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Incluye mensaje de error\", () => { pm.expect(r.ok).to.eql(false); pm.expect(r.error).to.include(\"equipo\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 CA3 · seleccion inexistente",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/jugadores?equipo=99",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "jugadores"
+          ],
+          "query": [
+            {
+              "key": "equipo",
+              "value": "99"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "pm.test(\"Responde 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Mensaje indica la clave buscada\", () => pm.expect(r.error).to.include(\"99\"));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:4000"
+    }
+  ]
+}
