@@ -2,6 +2,17 @@
 
 Formato basado en *Keep a Changelog*; versiones con *Versionado Semántico*.
 
+## [1.4.0] · Pruebas automatizadas de interfaz y colección CRUD (Entrega 2)
+
+### Agregado
+- Pruebas de la interfaz con Vitest, Testing Library y jsdom (`npm test` en frontend): formulario de alta y edición,
+  confirmación de baja y reglas de validación del cliente.
+- Colección de Postman `docs/postman/E2_crud_jugadores.postman_collection.json` con el flujo CRUD encadenado
+  (alta → consulta → edición → persistencia → baja → baja repetida) y sus casos 400, 404 y 409.
+
+### Cambiado
+- README con los nuevos endpoints, sus respuestas y cómo ejecutar las pruebas.
+
 ## [1.3.0] · Baja de jugadores (HU04)
 
 ### Agregado
