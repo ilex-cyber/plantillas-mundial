@@ -142,7 +142,7 @@ export default function App({ usuario, onSalir }) {
       <Aviso mensaje={aviso} onCerrar={cerrarAviso} />
 
       <footer className="pie">
-        API REST <code>/api</code> · Express + PostgreSQL 16 · Sesión con JWT en cookie httpOnly
+        API REST <code>/api</code> · Express + PostgreSQL · Sesión con JWT en cookie httpOnly
       </footer>
     </div>
   );

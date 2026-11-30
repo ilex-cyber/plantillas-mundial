@@ -3,7 +3,7 @@
 Aplicación web para consultar y administrar las plantillas de las selecciones del Mundial Qatar 2022,
 con inicio de sesión, roles y permisos.
 
-**Aplicación publicada:** URL_PRODUCCION
+**Aplicación publicada:** https://plantillas-mundial.onrender.com  ·  **Código:** https://github.com/ilex-cyber/plantillas-mundial
 
 | Historia | Descripción | Versión |
 |---|---|---|
@@ -56,7 +56,7 @@ Cómo funciona:
 Requisitos: Docker Desktop y Node.js 22 o superior (solo para generar el `.env`).
 
 ```bash
-git clone https://github.com/USUARIO_GITHUB/plantillas-mundial.git
+git clone https://github.com/ilex-cyber/plantillas-mundial.git
 cd plantillas-mundial
 node deploy/generar_env.js > .env      # secretos aleatorios: contraseñas de PostgreSQL, JWT y cuentas
 docker compose up -d --build
@@ -70,7 +70,7 @@ Para detener el entorno use `docker compose down`. Para borrar también los dato
 
 ## Opción B · Publicar en Render + Neon
 
-1. **Neon**: cree un proyecto (PostgreSQL 17, región AWS US East 2, Ohio) y copie la cadena de conexión
+1. **Neon**: cree un proyecto (región AWS US East 2, Ohio; la versión 18 es la predeterminada) y copie la cadena de conexión
    del propietario.
 2. Cree `deploy/.produccion.env` (no se sube a Git) con `NEON_URL_PROPIETARIO=<cadena>` y ejecute:
    ```bash
@@ -79,10 +79,12 @@ Para detener el entorno use `docker compose down`. Para borrar también los dato
    ```
    El script carga las tablas y los datos, crea `plantillas_app` con permisos mínimos, crea las cuentas y
    escribe en el mismo archivo la `DATABASE_URL` de la aplicación.
-3. **Render**: *New → Blueprint* y elija este repositorio. `render.yaml` crea el servicio web desde el
-   `Dockerfile`, con `JWT_SECRET` generado por Render. Pegue la `DATABASE_URL` del paso 2 cuando Render la pida.
-4. Cada `git push` a `main` vuelve a desplegar la aplicación. Render comprueba `/api/salud` antes de dirigir
-   tráfico a la nueva versión.
+3. **Render**: *New → Blueprint* con la URL pública del repositorio. `render.yaml` crea el servicio web
+   desde el `Dockerfile`, con `JWT_SECRET` generado por Render. Pegue la `DATABASE_URL` del paso 2 cuando
+   Render la pida.
+4. Para publicar una versión nueva, haga `git push` a `main` y use *Manual Deploy → Deploy latest commit*.
+   Si conecta su cuenta de GitHub a Render, el despliegue es automático en cada push. Render comprueba
+   `/api/salud` antes de dirigir tráfico a la nueva versión.
 
 > El plan gratuito de Render suspende el servicio tras 15 minutos sin uso. La primera visita después de
 > eso tarda unos 50 segundos.
