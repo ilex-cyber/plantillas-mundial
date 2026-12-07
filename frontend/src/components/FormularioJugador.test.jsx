@@ -35,7 +35,7 @@ describe('FormularioJugador', () => {
     const { onGuardar, usuario } = montar();
     await llenar(usuario, { nombre: '  Lautaro   Martínez ', equipo: '3', posicion: 'Delantero', dorsal: '22' });
     await usuario.click(screen.getByRole('button', { name: 'Registrar' }));
-    expect(onGuardar).toHaveBeenCalledWith({ nombre: 'Lautaro Martínez', equipo: 3, posicion: 'Delantero', dorsal: 22 });
+    expect(onGuardar).toHaveBeenCalledWith({ nombre: 'Lautaro Martínez', equipo: 3, posicion: 'Delantero', dorsal: 22, valoracion: 75 });
   });
 
   it('muestra los errores que devuelve la API (por ejemplo, dorsal repetido)', async () => {

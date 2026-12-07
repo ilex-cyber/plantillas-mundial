@@ -86,7 +86,7 @@ describe('Sesión', () => {
     await agente.post('/api/auth/login').send({ usuario: 'roberto', contrasena: contrasenaDe('capturista') });
     const yo = await agente.get('/api/auth/sesion');
     assert.equal(yo.status, 200);
-    assert.deepEqual(yo.body.data.permisos, ['jugadores:crear', 'jugadores:editar', 'jugadores:ver']);
+    assert.deepEqual(yo.body.data.permisos, ['juego:jugar', 'jugadores:crear', 'jugadores:editar', 'jugadores:ver']);
     const salida = await agente.post('/api/auth/logout');
     assert.equal(salida.status, 200);
     const despues = await agente.get('/api/jugadores');

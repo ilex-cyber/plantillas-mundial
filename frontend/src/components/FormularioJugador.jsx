@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { validarJugador, POSICIONES } from '../utils/validarJugador.js';
 
-const VACIO = { nombre: '', equipo: '', posicion: '', dorsal: '' };
+const VACIO = { nombre: '', equipo: '', posicion: '', dorsal: '', valoracion: '75' };
+const RAREZA = (v) => (v >= 90 ? 'Leyenda' : v >= 85 ? 'Oro' : v >= 80 ? 'Plata' : 'Bronce');
 
 // Formulario en ventana modal para registrar (y en el siguiente incremento, editar) un jugador.
 // Valida en el cliente antes de enviar y muestra tambien los errores que devuelva la API.
@@ -9,7 +10,8 @@ export default function FormularioJugador({ equipos, jugador, equipoInicial = ''
   const editando = Boolean(jugador);
   const [campos, setCampos] = useState(() =>
     jugador
-      ? { nombre: jugador.nombre, equipo: String(jugador.equipo_clave), posicion: jugador.posicion, dorsal: String(jugador.dorsal) }
+      ? { nombre: jugador.nombre, equipo: String(jugador.equipo_clave), posicion: jugador.posicion, dorsal: String(jugador.dorsal),
+          valoracion: String(jugador.valoracion ?? 75) }
       : { ...VACIO, equipo: equipoInicial });
   const [errores, setErrores] = useState({});
   const [errorGeneral, setErrorGeneral] = useState('');
@@ -87,6 +89,13 @@ export default function FormularioJugador({ equipos, jugador, equipoInicial = ''
             {error('dorsal')}
           </label>
         </div>
+
+        <label className={errores.valoracion ? 'campo con-error' : 'campo'}>
+          <span>Valoración de juego: <b>{campos.valoracion}</b> · {RAREZA(Number(campos.valoracion))}</span>
+          <input type="range" min="50" max="99" value={campos.valoracion} onChange={cambiar('valoracion')}
+                 className={`rango rango-${RAREZA(Number(campos.valoracion)).toLowerCase()}`} />
+          {error('valoracion')}
+        </label>
 
         <div className="acciones">
           <button type="button" className="boton secundario" onClick={onCancelar}>Cancelar</button>

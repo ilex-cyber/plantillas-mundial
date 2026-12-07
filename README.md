@@ -91,8 +91,10 @@ Para detener el entorno use `docker compose down`. Para borrar también los dato
 
 ## Opción C · Desarrollo local sin Docker para la app
 
-1. PostgreSQL con la base `mundial`: cargue `db/despliegue/01_mundial.sql` y `02_usuario_app.sql`
-   (o, sobre la base de las actividades, `db/seed_plantillas.sql` y las migraciones 002 y 003).
+1. PostgreSQL con la base `mundial`: cargue `db/despliegue/01_mundial.sql`,
+   `db/migraciones/004_album_sobres_admin.sql` y `02_usuario_app.sql`, en ese orden
+   (o, sobre la base de las actividades, `db/seed_plantillas.sql` y las migraciones 002, 003 y 004).
+   Una base que ya tenía la versión 2.0 solo necesita la migración 004, ejecutada como propietario.
 2. API (puerto 4000):
    ```bash
    cd backend

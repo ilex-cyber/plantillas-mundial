@@ -59,6 +59,12 @@ if (rows[0].existe) {
 } else {
   psql('db/despliegue/01_mundial.sql');
 }
+const { rows: m4 } = await cliente.query(`SELECT to_regclass('public.coleccion') IS NOT NULL AS existe`);
+if (m4[0].existe) {
+  console.log('• La migracion 004 (album, sobres y administracion) ya estaba aplicada');
+} else {
+  psql('db/migraciones/004_album_sobres_admin.sql');
+}
 psql('db/despliegue/02_usuario_app.sql', { clave_app: env.CLAVE_APP });
 
 // ---- 3. Cuentas de la aplicacion (hash bcrypt) ----

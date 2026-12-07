@@ -78,3 +78,87 @@ export function obtenerUsuarios(signal) {
 export function obtenerRoles(signal) {
   return pedir('/api/roles', signal);
 }
+
+export function crearUsuario(datos) {
+  return pedir('/api/usuarios', undefined, { metodo: 'POST', datos });
+}
+
+export function actualizarUsuario(clave, datos) {
+  return pedir(`/api/usuarios/${clave}`, undefined, { metodo: 'PUT', datos });
+}
+
+export function eliminarUsuario(clave) {
+  return pedir(`/api/usuarios/${clave}`, undefined, { metodo: 'DELETE' });
+}
+
+export function crearRol(datos) {
+  return pedir('/api/roles', undefined, { metodo: 'POST', datos });
+}
+
+export function actualizarRol(clave, datos) {
+  return pedir(`/api/roles/${clave}`, undefined, { metodo: 'PUT', datos });
+}
+
+export function eliminarRol(clave) {
+  return pedir(`/api/roles/${clave}`, undefined, { metodo: 'DELETE' });
+}
+
+export function crearPermiso(datos) {
+  return pedir('/api/permisos', undefined, { metodo: 'POST', datos });
+}
+
+export function actualizarPermiso(clave, datos) {
+  return pedir(`/api/permisos/${clave}`, undefined, { metodo: 'PUT', datos });
+}
+
+export function eliminarPermiso(clave) {
+  return pedir(`/api/permisos/${clave}`, undefined, { metodo: 'DELETE' });
+}
+
+// ---- Fotos de jugadores ----
+export const urlFoto = (jugador) => `/api/jugadores/${jugador.clave}/foto?v=${jugador.foto}`;
+
+export function subirFoto(clave, imagen) {
+  return pedir(`/api/jugadores/${clave}/foto`, undefined, { metodo: 'PUT', datos: { imagen } });
+}
+
+export function quitarFoto(clave) {
+  return pedir(`/api/jugadores/${clave}/foto`, undefined, { metodo: 'DELETE' });
+}
+
+// ---- Juego: album, sobres y plantillas propias ----
+export function obtenerEstadoJuego(signal) {
+  return pedir('/api/juego/estado', signal);
+}
+
+export function obtenerAlbum(signal) {
+  return pedir('/api/juego/album', signal);
+}
+
+export function abrirSobre() {
+  return pedir('/api/juego/sobres', undefined, { metodo: 'POST' });
+}
+
+export function canjearRepetidas() {
+  return pedir('/api/juego/canje', undefined, { metodo: 'POST' });
+}
+
+export function obtenerRanking(signal) {
+  return pedir('/api/juego/ranking', signal);
+}
+
+export function obtenerMisPlantillas(signal) {
+  return pedir('/api/juego/plantillas', signal);
+}
+
+export function crearMiPlantilla(datos) {
+  return pedir('/api/juego/plantillas', undefined, { metodo: 'POST', datos });
+}
+
+export function actualizarMiPlantilla(clave, datos) {
+  return pedir(`/api/juego/plantillas/${clave}`, undefined, { metodo: 'PUT', datos });
+}
+
+export function eliminarMiPlantilla(clave) {
+  return pedir(`/api/juego/plantillas/${clave}`, undefined, { metodo: 'DELETE' });
+}

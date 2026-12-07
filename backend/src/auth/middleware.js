@@ -41,6 +41,19 @@ export function requierePermiso(codigo) {
   };
 }
 
+// Variante para recursos que sirven a varias secciones (p. ej. la foto de un jugador se ve en la
+// plantilla y en el album): basta con tener cualquiera de los permisos indicados.
+export function requiereAlguno(...codigos) {
+  return (req, res, next) => {
+    if (codigos.some((c) => req.usuario?.permisos.includes(c))) return next();
+    res.status(403).json({
+      ok: false,
+      error: `Tu rol (${req.usuario?.rol}) no tiene permiso para esta acción`,
+      permiso: codigos.join(' | '),
+    });
+  };
+}
+
 // Limite de intentos de inicio de sesion por direccion IP (fuerza bruta). Se omite durante las pruebas.
 export const limiteLogin = rateLimit({
   windowMs: 15 * 60 * 1000,

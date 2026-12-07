@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { iniciarSesion } from '../api/plantillaApi.js';
+import FondoAnimado from './FondoAnimado.jsx';
 
 // Formulario de inicio de sesion
 export default function Login({ aviso, onEntrar }) {
@@ -33,10 +34,15 @@ export default function Login({ aviso, onEntrar }) {
 
   return (
     <div className="login-fondo">
+      <FondoAnimado />
+      <div className="login-cartas" aria-hidden="true">
+        {['⚽', '🏆', '🎁'].map((e, i) => <span key={e} className={`login-carta login-carta-${i}`}>{e}</span>)}
+      </div>
       <main className="login">
+        <span className="logo-balon grande" aria-hidden="true">⚽</span>
         <p className="sobretitulo">Mundial Qatar 2022</p>
         <h1>Plantillas de jugadores</h1>
-        <p className="login-sub">Inicia sesión para consultar y administrar las plantillas.</p>
+        <p className="login-sub">Inicia sesión para abrir sobres, llenar tu álbum y armar tus plantillas.</p>
         {aviso && <p className="aviso-sesion" role="status">{aviso}</p>}
 
         <form onSubmit={enviar} noValidate>
