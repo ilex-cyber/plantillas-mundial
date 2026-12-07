@@ -2,6 +2,24 @@
 
 Formato basado en *Keep a Changelog*; versiones con *Versionado Semántico*.
 
+## [2.1.0] · Álbum, sobres, plantillas propias, administración y Drizzle ORM
+
+### Agregado
+- Migración `004_album_sobres_admin.sql`: valoración y rareza de cada jugador, 66 jugadores reales más
+  (99 en total), fotos (`jugador_foto`), colección, sobres, plantillas del usuario y permisos
+  `usuarios:crear`, `usuarios:editar`, `usuarios:eliminar`, `roles:gestionar` y `juego:jugar`.
+- Fotos de jugador (`GET/PUT/DELETE /api/jugadores/:clave/foto`) y avatar ilustrado cuando no hay foto.
+- Juego (`/api/juego`): 3 sobres diarios y 2 de bienvenida, 5 estampas por sobre, canje de repetidas,
+  álbum, ranking, plantillas propias (5 formaciones) y partidos amistosos en la interfaz.
+- CRUD de usuarios, roles y permisos con protecciones (al menos un administrador activo, registros de sistema).
+- Interfaz rediseñada con animaciones: Inicio, Selecciones, Mi álbum, Sobres, Mis plantillas y Usuarios y permisos.
+- Pruebas: API 92/92, interfaz 37/37.
+
+### Cambiado
+- Acceso a datos con **Drizzle ORM** sobre node-postgres: esquema en `backend/src/db/esquema.js`,
+  instancia `db` y transacción `conUsuario()` en `db/pool.js`; CRUD de jugadores, catálogo y fotos con
+  el constructor de consultas de Drizzle.
+
 ## [2.0.1] · Publicación en Render + Neon
 
 ### Cambiado
