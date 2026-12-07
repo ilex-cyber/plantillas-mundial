@@ -18,3 +18,12 @@ GRANT USAGE ON SEQUENCE jugadores_clave_seq TO plantillas_app;
 -- Inicio de sesion (Entrega 3): lee roles y cuentas; solo actualiza los campos de control de acceso
 GRANT SELECT ON roles, permisos, rol_permiso, usuarios, v_permisos_usuario TO plantillas_app;
 GRANT UPDATE (intentos_fallidos, bloqueado_hasta, ultimo_acceso) ON usuarios TO plantillas_app;
+-- Album, sobres, plantillas de usuario y administracion de cuentas (Entrega 4, migracion 004)
+GRANT SELECT, INSERT, UPDATE, DELETE ON jugador_foto, juego_usuario, coleccion, sobres,
+                                        plantillas_usuario, plantilla_puesto TO plantillas_app;
+GRANT USAGE ON SEQUENCE sobres_clave_seq, plantillas_usuario_clave_seq TO plantillas_app;
+GRANT INSERT, DELETE ON usuarios, roles, permisos, rol_permiso TO plantillas_app;
+GRANT UPDATE (usuario, nombre, rol, activo, hash_contrasena) ON usuarios TO plantillas_app;
+GRANT UPDATE (nombre, descripcion) ON roles TO plantillas_app;
+GRANT UPDATE (codigo, descripcion) ON permisos TO plantillas_app;
+GRANT USAGE ON SEQUENCE usuarios_clave_seq, roles_clave_seq, permisos_clave_seq TO plantillas_app;

@@ -11,6 +11,7 @@ services:
       CLAVE_APP: ${CLAVE_APP:?Define CLAVE_APP en .env}
     volumes:
       - ./db/despliegue/01_mundial.sql:/docker-entrypoint-initdb.d/01_mundial.sql:ro
+      - ./db/migraciones/004_album_sobres_admin.sql:/docker-entrypoint-initdb.d/02_album_sobres_admin.sql:ro
       - ./deploy/initdb/03_usuario_app.sh:/docker-entrypoint-initdb.d/03_usuario_app.sh:ro
       - ./db/despliegue/02_usuario_app.sql:/sql/02_usuario_app.sql:ro
       - datos:/var/lib/postgresql/data

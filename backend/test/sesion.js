@@ -18,3 +18,11 @@ export async function sesionComo(rol) {
   assert.equal(res.status, 200, `no se pudo iniciar sesión como ${rol}: ${res.body.error}`);
   return agente;
 }
+
+// Sesion con una cuenta creada durante la prueba
+export async function sesionDe(usuario, contrasena) {
+  const agente = request.agent(app);
+  const res = await agente.post('/api/auth/login').send({ usuario, contrasena });
+  assert.equal(res.status, 200, `no se pudo iniciar sesión como ${usuario}: ${res.body.error}`);
+  return agente;
+}

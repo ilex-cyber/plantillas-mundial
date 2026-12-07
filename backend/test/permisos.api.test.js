@@ -91,7 +91,7 @@ describe('Rol administrador (todos los permisos)', () => {
     const res = await admin.get('/api/roles');
     assert.equal(res.status, 200);
     const consultorRol = res.body.data.roles.find((r) => r.nombre === 'consultor');
-    assert.deepEqual(consultorRol.permisos, ['jugadores:ver']);
-    assert.equal(res.body.data.permisos.length, 5);
+    assert.deepEqual(consultorRol.permisos, ['jugadores:ver', 'juego:jugar']);
+    assert.equal(res.body.data.permisos.filter((p) => p.sistema).length, 10);
   });
 });

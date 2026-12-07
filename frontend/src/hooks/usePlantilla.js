@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { obtenerEquipos, obtenerJugadores } from '../api/plantillaApi.js';
 
 // Hook que concentra el estado de la consulta: equipos, jugadores, carga y error.
+// filtros = null cuando el rol no puede ver jugadores: entonces no se hace ninguna peticion.
 export function usePlantilla(filtros) {
+  const activo = filtros !== null;
   const [equipos, setEquipos] = useState([]);
   const [jugadores, setJugadores] = useState([]);
   const [estado, setEstado] = useState('cargando'); // cargando | listo | error
@@ -13,16 +15,18 @@ export function usePlantilla(filtros) {
 
   // Lista de selecciones para el filtro (una vez, o al reintentar)
   useEffect(() => {
+    if (!activo) return undefined;
     const control = new AbortController();
     obtenerEquipos(control.signal)
       .then((r) => setEquipos(r.data))
       .catch((e) => e.name !== 'AbortError' && setEquipos([]));
     return () => control.abort();
-  }, [intento]);
+  }, [intento, activo]);
 
   // Jugadores: se vuelve a consultar cada vez que cambia un filtro.
   // AbortController cancela la peticion anterior si el usuario cambia rapido de filtro.
   useEffect(() => {
+    if (!activo) return undefined;
     const control = new AbortController();
     setEstado('cargando');
     setError(null);
@@ -37,7 +41,7 @@ export function usePlantilla(filtros) {
         setEstado('error');
       });
     return () => control.abort();
-  }, [filtros.equipo, filtros.posicion, intento]);
+  }, [filtros?.equipo, filtros?.posicion, intento, activo]);
 
   return { equipos, jugadores, estado, error, reintentar };
 }

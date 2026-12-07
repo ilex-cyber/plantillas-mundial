@@ -20,6 +20,8 @@ if (process.env.CORS_ORIGIN) {                             // solo si el fronten
 if (!process.env.NODE_TEST_CONTEXT) {                        // durante las pruebas no se registra
   app.use(morgan(':method :url :status :response-time ms')); // registro de cada peticion
 }
+// Las fotos viajan en base64 (max. 400 KB de imagen): solo esa ruta admite un cuerpo grande
+app.use('/api/jugadores/:clave/foto', express.json({ limit: '600kb' }));
 app.use(express.json({ limit: '10kb' }));
 app.use(cookieParser());
 

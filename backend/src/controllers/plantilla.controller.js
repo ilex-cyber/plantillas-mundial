@@ -2,15 +2,20 @@ import { pool, comoUsuario } from '../db/pool.js';
 import { validarJugador, POSICIONES } from '../validaciones/jugador.js';
 
 // Devuelve el jugador con el nombre de su seleccion (forma comun para todas las respuestas)
-const SELECT_JUGADOR = `SELECT j.clave, j.nombre_jugador AS nombre, j.posicion, j.dorsal,
-                               e.clave AS equipo_clave, e.nom_equipo AS equipo
-                          FROM jugadores j JOIN equipo e ON e.clave = j.equipo`;
+// foto: version de la foto subida (marca de tiempo) o null si el jugador usa su avatar ilustrado
+export const COLUMNAS = `j.clave, j.nombre_jugador AS nombre, j.posicion, j.dorsal,
+                  e.clave AS equipo_clave, e.nom_equipo AS equipo, e.pais,
+                  j.valoracion, j.rareza,
+                  (extract(epoch FROM f.actualizada) * 1000)::bigint AS foto`;
+export const SELECT_JUGADOR = `SELECT ${COLUMNAS}
+                          FROM jugadores j JOIN equipo e ON e.clave = j.equipo
+                          LEFT JOIN jugador_foto f ON f.jugador = j.clave`;
 
 // Las filas que escribe un INSERT/UPDATE/DELETE dentro de WITH no son visibles al volver a leer
 // la tabla en la misma sentencia; por eso se toman del RETURNING (CTE "nuevo") y solo se une equipo.
-const DESDE_CTE = `SELECT n.clave, n.nombre_jugador AS nombre, n.posicion, n.dorsal,
-                          e.clave AS equipo_clave, e.nom_equipo AS equipo
-                     FROM nuevo n JOIN equipo e ON e.clave = n.equipo`;
+const DESDE_CTE = `SELECT ${COLUMNAS.replaceAll('j.', 'n.')}
+                     FROM nuevo n JOIN equipo e ON e.clave = n.equipo
+                     LEFT JOIN jugador_foto f ON f.jugador = n.clave`;
 
 // Traduce errores de restricciones de PostgreSQL a respuestas HTTP claras
 function responderErrorBD(err, res, datos) {
@@ -94,10 +99,7 @@ export async function listarJugadores(req, res, next) {
 
     // Consulta parametrizada ($1, $2): los valores nunca se concatenan al SQL
     const { rows } = await pool.query(
-      `SELECT j.clave, j.nombre_jugador AS nombre, j.posicion, j.dorsal,
-              e.clave AS equipo_clave, e.nom_equipo AS equipo
-         FROM jugadores j
-         JOIN equipo e ON e.clave = j.equipo
+      `${SELECT_JUGADOR}
         WHERE ($1::int  IS NULL OR j.equipo   = $1)
           AND ($2::text IS NULL OR j.posicion = $2)
         ORDER BY e.nom_equipo, j.dorsal`,
@@ -128,12 +130,12 @@ export async function crearJugador(req, res, next) {
     }
     const { rows } = await comoUsuario(req.usuario.usuario, (c) => c.query(
       `WITH nuevo AS (
-         INSERT INTO jugadores (nombre_jugador, equipo, pais, posicion, dorsal)
-         VALUES ($1, $2, $3, $4, $5)
-         RETURNING clave, nombre_jugador, posicion, dorsal, equipo
+         INSERT INTO jugadores (nombre_jugador, equipo, pais, posicion, dorsal, valoracion)
+         VALUES ($1, $2, $3, $4, $5, COALESCE($6, 75))
+         RETURNING clave, nombre_jugador, posicion, dorsal, equipo, valoracion, rareza
        )
        ${DESDE_CTE}`,
-      [datos.nombre, datos.equipo, pais, datos.posicion, datos.dorsal]
+      [datos.nombre, datos.equipo, pais, datos.posicion, datos.dorsal, datos.valoracion ?? null]
     ));
     res.status(201).location(`/api/jugadores/${rows[0].clave}`)
       .json({ ok: true, mensaje: 'Jugador registrado', data: rows[0] });
@@ -143,7 +145,7 @@ export async function crearJugador(req, res, next) {
 }
 
 // Valida el parametro :clave de la URL; responde 400 y devuelve null si no es un entero positivo
-function claveDeRuta(req, res) {
+export function claveDeRuta(req, res) {
   if (!/^[1-9]\d*$/.test(req.params.clave)) {
     res.status(400).json({ ok: false, error: 'La clave del jugador debe ser un número entero positivo' });
     return null;
@@ -182,12 +184,13 @@ export async function actualizarJugador(req, res, next) {
     const { rows } = await comoUsuario(req.usuario.usuario, (c) => c.query(
       `WITH nuevo AS (
          UPDATE jugadores
-            SET nombre_jugador = $1, equipo = $2, pais = $3, posicion = $4, dorsal = $5
+            SET nombre_jugador = $1, equipo = $2, pais = $3, posicion = $4, dorsal = $5,
+                valoracion = COALESCE($7, valoracion)
           WHERE clave = $6
-         RETURNING clave, nombre_jugador, posicion, dorsal, equipo
+         RETURNING clave, nombre_jugador, posicion, dorsal, equipo, valoracion, rareza
        )
        ${DESDE_CTE}`,
-      [datos.nombre, datos.equipo, pais, datos.posicion, datos.dorsal, clave]
+      [datos.nombre, datos.equipo, pais, datos.posicion, datos.dorsal, clave, datos.valoracion ?? null]
     ));
     if (rows.length === 0) {
       return res.status(404).json({ ok: false, error: `No existe un jugador con la clave ${clave}` });
@@ -206,7 +209,7 @@ export async function eliminarJugador(req, res, next) {
     const { rows } = await comoUsuario(req.usuario.usuario, (c) => c.query(
       `WITH nuevo AS (
          DELETE FROM jugadores WHERE clave = $1
-         RETURNING clave, nombre_jugador, posicion, dorsal, equipo
+         RETURNING clave, nombre_jugador, posicion, dorsal, equipo, valoracion, rareza
        )
        ${DESDE_CTE}`,
       [clave]

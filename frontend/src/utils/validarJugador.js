@@ -30,9 +30,18 @@ export function validarJugador(entrada = {}) {
     errores.dorsal = 'El dorsal debe ser un número entero entre 1 y 26';
   }
 
+  // Valoracion de juego (opcional): si no llega, la base conserva la actual (o 75 en un alta)
+  let valoracion = null;
+  if (entrada.valoracion !== undefined && entrada.valoracion !== null && entrada.valoracion !== '') {
+    valoracion = Number(entrada.valoracion);
+    if (!Number.isInteger(valoracion) || valoracion < 50 || valoracion > 99) {
+      errores.valoracion = 'La valoración debe ser un número entero entre 50 y 99';
+    }
+  }
+
   return {
     valido: Object.keys(errores).length === 0,
     errores,
-    datos: { nombre, equipo, posicion: entrada.posicion, dorsal },
+    datos: { nombre, equipo, posicion: entrada.posicion, dorsal, ...(valoracion !== null && { valoracion }) },
   };
 }
