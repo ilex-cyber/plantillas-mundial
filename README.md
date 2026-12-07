@@ -14,7 +14,7 @@ con inicio de sesión, roles y permisos.
 | — | Pruebas automatizadas de interfaz y colección CRUD de Postman | 1.4.0 |
 | HU05 | Iniciar sesión con roles y permisos; despliegue en la nube | 2.0.0 |
 
-Stack: **PostgreSQL** · **Node.js 24 + Express 4** · **React 18 + Vite 6** · **Docker**.
+Stack: **PostgreSQL** · **Node.js 24 + Express 4** · **Drizzle ORM** (sobre node-postgres) · **React 18 + Vite 6** · **Docker**.
 Producción: **Render** (servicio web con la imagen Docker) + **Neon** (PostgreSQL administrado).
 Cambios por versión en [CHANGELOG.md](CHANGELOG.md).
 

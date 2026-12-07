@@ -1,4 +1,7 @@
 import pg from 'pg';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { sql } from 'drizzle-orm';
+import * as esquema from './esquema.js';
 
 const { Pool } = pg;
 
@@ -38,4 +41,18 @@ export async function comoUsuario(usuario, fn) {
   } finally {
     cliente.release();
   }
+}
+
+// ---------- Drizzle ORM ----------
+// db usa el mismo pool de pg: las consultas del CRUD se escriben con el constructor de consultas
+// de Drizzle (db.select, db.insert, db.update, db.delete) sobre las tablas de esquema.js.
+export const db = drizzle({ client: pool, schema: esquema });
+
+// Igual que comoUsuario, pero con una transaccion de Drizzle: fn recibe tx (mismo API que db).
+// set_config(..., true) vale solo dentro de la transaccion, asi la bitacora registra al usuario real.
+export function conUsuario(usuario, fn) {
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT set_config('app.usuario', ${usuario}, true)`);
+    return fn(tx);
+  });
 }

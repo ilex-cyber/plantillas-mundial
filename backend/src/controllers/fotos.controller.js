@@ -1,4 +1,6 @@
-import { pool, comoUsuario } from '../db/pool.js';
+import { db, conUsuario } from '../db/pool.js';
+import { eq, sql } from 'drizzle-orm';
+import { jugadores, jugadorFoto } from '../db/esquema.js';
 import { claveDeRuta } from './plantilla.controller.js';
 
 export const MAX_BYTES_FOTO = 400_000;
@@ -26,7 +28,8 @@ export async function obtenerFoto(req, res, next) {
   const clave = claveDeRuta(req, res);
   if (clave === null) return;
   try {
-    const { rows } = await pool.query('SELECT tipo, datos FROM jugador_foto WHERE jugador = $1', [clave]);
+    const rows = await db.select({ tipo: jugadorFoto.tipo, datos: jugadorFoto.datos })
+      .from(jugadorFoto).where(eq(jugadorFoto.jugador, clave));
     if (rows.length === 0) {
       return res.status(404).json({ ok: false, error: 'Este jugador no tiene foto' });
     }
@@ -46,13 +49,18 @@ export async function guardarFoto(req, res, next) {
     return res.status(400).json({ ok: false, error: imagen.error, errores: { imagen: imagen.error } });
   }
   try {
-    const { rows } = await comoUsuario(req.usuario.usuario, (c) => c.query(
-      `INSERT INTO jugador_foto (jugador, tipo, datos)
-       SELECT clave, $2, $3 FROM jugadores WHERE clave = $1
-       ON CONFLICT (jugador) DO UPDATE SET tipo = EXCLUDED.tipo, datos = EXCLUDED.datos, actualizada = now()
-       RETURNING (extract(epoch FROM actualizada) * 1000)::bigint AS foto`,
-      [clave, imagen.tipo, imagen.datos]
-    ));
+    // INSERT ... ON CONFLICT DO UPDATE (upsert) con Drizzle: una sola foto por jugador
+    const rows = await conUsuario(req.usuario.usuario, async (tx) => {
+      const existe = await tx.select({ clave: jugadores.clave }).from(jugadores).where(eq(jugadores.clave, clave));
+      if (existe.length === 0) return [];
+      return tx.insert(jugadorFoto)
+        .values({ jugador: clave, tipo: imagen.tipo, datos: imagen.datos })
+        .onConflictDoUpdate({
+          target: jugadorFoto.jugador,
+          set: { tipo: imagen.tipo, datos: imagen.datos, actualizada: sql`now()` },
+        })
+        .returning({ foto: sql`(extract(epoch FROM ${jugadorFoto.actualizada}) * 1000)::bigint` });
+    });
     if (rows.length === 0) {
       return res.status(404).json({ ok: false, error: `No existe un jugador con la clave ${clave}` });
     }
@@ -67,8 +75,9 @@ export async function eliminarFoto(req, res, next) {
   const clave = claveDeRuta(req, res);
   if (clave === null) return;
   try {
-    const { rowCount } = await pool.query('DELETE FROM jugador_foto WHERE jugador = $1', [clave]);
-    if (rowCount === 0) {
+    const borradas = await db.delete(jugadorFoto).where(eq(jugadorFoto.jugador, clave))
+      .returning({ jugador: jugadorFoto.jugador });
+    if (borradas.length === 0) {
       return res.status(404).json({ ok: false, error: 'Este jugador no tiene foto' });
     }
     res.json({ ok: true, mensaje: 'Foto eliminada', data: { clave, foto: null } });
